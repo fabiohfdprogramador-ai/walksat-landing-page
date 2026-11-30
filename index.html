@@ -1,0 +1,708 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>WalkSAT — Tudo que se move, sob controle</title>
+  <meta name="description" content="WalkSAT é a plataforma de rastreamento para centrais e frotas que precisam ver, agir e faturar em tempo real." />
+  <meta name="theme-color" content="#0b0f19" />
+  <link rel="icon" href="assets/brand/favicon.png" type="image/png" />
+  <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css?v=62" />
+</head>
+<body>
+
+  <!-- ================= NAV ================= -->
+  <header class="nav" id="nav">
+    <a href="#topo" class="logo" aria-label="WalkSAT, início">
+      <img src="assets/brand/walksat-icone.png" alt="" class="logo__icon" width="30" height="30" />
+      <img src="assets/brand/walksat-nome.png" alt="WalkSAT" class="logo__name" />
+    </a>
+    <nav class="nav__links" id="navLinks" aria-label="Principal">
+      <a href="#dia">Um dia na central</a>
+      <a href="#console">Comandos</a>
+      <a href="#video">Videotelemetria</a>
+      <a href="#marca">Sua marca</a>
+      <a href="#modulos">Módulos</a>
+      <a href="#contato" class="nav__mobile-cta">Agendar demonstração</a>
+    </nav>
+    <a href="#contato" class="btn btn--signal btn--sm nav__cta">Agendar demo</a>
+    <button class="nav__burger" id="burger" aria-label="Abrir menu" aria-expanded="false"><span></span><span></span></button>
+  </header>
+
+  <main id="topo">
+
+    <!-- ================= HERO: cidade viva ================= -->
+    <section class="hero" id="hero">
+      <canvas id="city" aria-hidden="true"></canvas>
+      <div class="hero__vignette" aria-hidden="true"></div>
+
+      <div class="hero__content">
+        <p class="kicker"><span class="pulse"></span> Plataforma de rastreamento veicular</p>
+        <h1>Tudo que se move,<br /><em>sob controle.</em></h1>
+        <p class="hero__sub">Veja cada veículo, aja em segundos e fature sem planilha. A WalkSAT é a central de comando para empresas de rastreamento e frotas que não podem parar.</p>
+        <div class="hero__ctas">
+          <a href="#contato" class="btn btn--signal">Agendar demonstração <span class="btn__arrow">→</span></a>
+          <a href="#dia" class="btn btn--line">Ver um dia na central</a>
+        </div>
+        <p class="hero__hint"><span class="hint-dot"></span> Isto é uma simulação ao vivo. Clique em qualquer veículo.</p>
+      </div>
+
+      <aside class="feed" aria-label="Eventos simulados em tempo real">
+        <div class="feed__head">
+          <span>Eventos</span>
+          <span class="mono feed__clock" id="clock">--:--:--</span>
+        </div>
+        <ol class="feed__list" id="feed"></ol>
+      </aside>
+
+      <div class="vcard" id="vcard" aria-live="polite">
+        <div class="vcard__top">
+          <span class="vcard__plate mono" id="vPlate">---</span>
+          <span class="vcard__status" id="vStatus">em movimento</span>
+        </div>
+        <div class="vcard__who">
+          <span class="vcard__icon" id="vIcon" aria-hidden="true"></span>
+          <span><b id="vType">Caminhão</b><small id="vDriver">Motorista</small></span>
+        </div>
+        <dl>
+          <div><dt>Velocidade</dt><dd class="mono" id="vSpeed">0 km/h</dd></div>
+          <div class="vcard__ign"><dt>Ignição</dt><dd id="vIgn">ligada</dd></div>
+          <div class="vcard__addr"><dt>Endereço</dt><dd><span id="vAddr">—</span><small class="mono" id="vPos">—</small></dd></div>
+        </dl>
+        <div class="vcard__spark">
+          <svg viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><path id="vSparkArea" d="" /><polyline id="vSpark" points="" /></svg>
+          <span>velocidade · últimos 10 s</span>
+        </div>
+        <div class="vcard__cam" id="vCam" hidden>
+          <div class="vcard__camtabs" role="tablist">
+            <button type="button" data-ch="frontal" class="is-on">CH1 · Frontal</button>
+            <button type="button" data-ch="motorista">CH2 · Motorista</button>
+          </div>
+          <div class="vcard__camview">
+            <img id="vCamImg" src="assets/cam/frontal.jpg" alt="Imagem da câmera do veículo" width="640" height="360" />
+            <span class="vcard__live"><i></i>AO VIVO</span>
+            <span class="vcard__camtime mono" id="vCamTime">--:--:--</span>
+          </div>
+        </div>
+        <div class="vcard__route" id="vRoute" hidden></div>
+        <div class="vcard__actions">
+          <button type="button" class="vbtn vbtn--block" id="vBlock">Bloquear</button>
+          <button type="button" class="vbtn" id="vCamBtn">Câmera</button>
+          <button type="button" class="vbtn" id="vRouteBtn">Rota</button>
+        </div>
+      </div>
+
+      <div class="hud">
+        <div class="hud__item"><b class="mono" id="hudOnline">0</b><span>veículos online</span></div>
+        <div class="hud__item"><b class="mono" id="hudFences">3</b><span>cercas ativas</span></div>
+        <div class="hud__item"><b class="mono" id="hudEvents">0</b><span>eventos hoje</span></div>
+        <div class="hud__item hud__item--scroll"><span>role</span><i></i></div>
+      </div>
+    </section>
+
+    <!-- ================= FITAS ================= -->
+    <section class="ribbons" aria-label="Recursos da plataforma">
+      <div class="ribbon ribbon--back" aria-hidden="true"><div class="ribbon__track" data-speed="-34"><span class="rb"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg>Equipamentos IoT</span><span class="rb-sep"></span><span class="rb"><svg viewBox="0 0 24 24"><path d="M6 2h8l4 4v16H6Z"/><rect x="9" y="11" width="6" height="7" rx="1"/></svg>Gestão de chips</span><span class="rb-sep"></span><span class="rb"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 6-6"/></svg>Relatórios</span><span class="rb-sep"></span><span class="rb"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="8.5" y="14" width="7" height="7" rx="1.5"/></svg>Multiempresa</span><span class="rb-sep"></span><span class="rb"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"/></svg>Comandos por SMS</span><span class="rb-sep"></span><span class="rb"><svg viewBox="0 0 24 24"><path d="M12 3 2 20h20Z"/><path d="M12 10v4M12 17h.01"/></svg>Alertas de pânico</span><span class="rb-sep"></span><span class="rb"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Motoristas</span><span class="rb-sep"></span><span class="rb"><svg viewBox="0 0 24 24"><path d="m8 8-5 4 5 4M16 8l5 4-5 4M14 4l-4 16"/></svg>Integração por API</span><span class="rb-sep"></span></div></div>
+      <div class="ribbon ribbon--front"><div class="ribbon__track" data-speed="46"><span class="rb"><svg viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>Rastreamento ao vivo</span><img class="rb-sep" src="assets/brand/walksat-icone.png" alt="" /><span class="rb"><svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Bloqueio remoto</span><img class="rb-sep" src="assets/brand/walksat-icone.png" alt="" /><span class="rb"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke-dasharray="3 3"/><circle cx="12" cy="12" r="2.5"/></svg>Cercas virtuais</span><img class="rb-sep" src="assets/brand/walksat-icone.png" alt="" /><span class="rb"><svg viewBox="0 0 24 24"><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M8.5 19h8a3.5 3.5 0 0 0 0-7h-9a3.5 3.5 0 0 1 0-7h8"/></svg>Replay de rotas</span><img class="rb-sep" src="assets/brand/walksat-icone.png" alt="" /><span class="rb"><svg viewBox="0 0 24 24"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2Z"/><path d="M9 7h6M9 11h6M9 15h4"/></svg>Cobrança automática</span><img class="rb-sep" src="assets/brand/walksat-icone.png" alt="" /><span class="rb"><svg viewBox="0 0 24 24"><path d="M3 12V3h9l9 9-9 9Z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>White-label</span><img class="rb-sep" src="assets/brand/walksat-icone.png" alt="" /><span class="rb"><svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg>App do cliente</span><img class="rb-sep" src="assets/brand/walksat-icone.png" alt="" /><span class="rb"><svg viewBox="0 0 24 24"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="2" y="14" width="5" height="7" rx="2"/><rect x="17" y="14" width="5" height="7" rx="2"/></svg>Central 24/7</span><img class="rb-sep" src="assets/brand/walksat-icone.png" alt="" /></div></div>
+    </section>
+
+    <!-- ================= UM DIA NA CENTRAL ================= -->
+    <section class="day paper" id="dia">
+      <div class="wrap">
+        <header class="day__intro">
+          <p class="label">01 · Um dia na central</p>
+          <h2>Das 6h à meia-noite,<br /><em>uma tela só.</em></h2>
+        </header>
+
+        <div class="day__grid">
+          <div class="day__steps">
+            <article class="step is-active" data-scene="0">
+              <span class="step__time mono">06:00</span>
+              <h3>A frota acorda.</h3>
+              <p>Ignições ligando, rastreadores reportando. Você vê quem saiu, quem atrasou e quem ainda nem deu sinal, antes do primeiro cliente ligar.</p>
+            </article>
+            <article class="step" data-scene="1">
+              <span class="step__time mono">09:14</span>
+              <h3>Alguém entrou onde não devia.</h3>
+              <p>Cercas virtuais disparam alertas na hora, para a central e para o cliente no app. Entrada, saída, permanência: tudo registrado.</p>
+            </article>
+            <article class="step" data-scene="2">
+              <span class="step__time mono">13:40</span>
+              <h3>Pânico. Cada segundo conta.</h3>
+              <p>Do alerta ao bloqueio remoto em poucos cliques, com a ocorrência inteira guardada para auditoria.</p>
+            </article>
+            <article class="step" data-scene="3">
+              <span class="step__time mono">18:00</span>
+              <h3>O dia vira dado.</h3>
+              <p>Quilometragem, paradas, excessos e ranking da frota em relatórios prontos para exportar. Sem copiar e colar.</p>
+            </article>
+            <article class="step" data-scene="4">
+              <span class="step__time mono">23:59</span>
+              <h3>E a conta fecha sozinha.</h3>
+              <p>Cobrança recorrente dos seus clientes ligada ao status de cada rastreador. Inadimplente? Você decide o que acontece.</p>
+            </article>
+          </div>
+
+          <div class="day__stage">
+            <div class="screen">
+              <div class="screen__bar">
+                <img src="assets/brand/walksat-icone.png" alt="" class="screen__logo" width="20" height="20" />
+                <span class="screen__crumb">Central <i>/</i> <b id="sceneTitle">Frota</b></span>
+                <span class="screen__time mono"><i class="screen__live"></i><span id="sceneTime">06:00</span></span>
+              </div>
+              <div class="screen__main">
+              <nav class="screen__side" aria-hidden="true">
+                <span class="is-active"><svg viewBox="0 0 24 24"><path d="M3 16V7h11v9M14 10h4l3 3v3h-7"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg></span>
+                <span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" stroke-dasharray="3 3"/><circle cx="12" cy="12" r="2"/></svg></span>
+                <span><svg viewBox="0 0 24 24"><path d="M12 4 2.5 20h19L12 4z"/><path d="M12 10v4M12 17h.01"/></svg></span>
+                <span><svg viewBox="0 0 24 24"><path d="M5 20V11M12 20V5M19 20v-6"/></svg></span>
+                <span><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3z"/><path d="M9 8h6M9 12h6"/></svg></span>
+              </nav>
+              <div class="screen__body">
+
+                <!-- Cena 0: frota acorda -->
+                <div class="scene is-active" data-scene="0">
+                  <header class="scene__head"><b>Status da frota</b><span>5 veículos · hoje</span></header>
+                  <ul class="fleet-list">
+                    <li><span class="mono">QRT-2E41</span><span>Volvo FH · Rota Sul</span><b class="chip" style="--d:.2s">online</b></li>
+                    <li><span class="mono">LKD-7A09</span><span>Fiat Strada · Técnico 04</span><b class="chip" style="--d:.55s">online</b></li>
+                    <li><span class="mono">BHZ-3C77</span><span>Sprinter · Entregas</span><b class="chip" style="--d:.9s">online</b></li>
+                    <li><span class="mono">MNO-5F12</span><span>Honda CG · Motoboy 11</span><b class="chip" style="--d:1.25s">online</b></li>
+                    <li><span class="mono">PXA-8B30</span><span>Scania R · Rota Norte</span><b class="chip chip--late">sem sinal</b></li>
+                  </ul>
+                  <p class="scene__foot mono">4 de 5 veículos reportando · 1 alerta de comunicação</p>
+                </div>
+
+                <!-- Cena 1: cerca -->
+                <div class="scene" data-scene="1">
+                  <header class="scene__head"><b>Pátio Norte</b><span>3 cercas ativas</span></header>
+                  <div class="mini-map">
+                    <svg viewBox="0 0 400 260" aria-hidden="true">
+                      <g class="mm-roads"><path d="M0 70 H400"/><path d="M0 190 H400"/><path d="M90 0 V260"/><path d="M250 0 V260"/><path d="M0 250 L400 20"/></g>
+                      <circle cx="300" cy="120" r="58" class="mm-fence"/>
+                      <text x="300" y="54" class="mm-label" text-anchor="middle">PÁTIO NORTE</text>
+                      <path id="mmPath" d="M20 190 H90 V70 H250 L300 120" class="mm-route"/>
+                      <circle r="7" class="mm-car"/>
+                    </svg>
+                  </div>
+                  <div class="toast"><b>Entrada em cerca</b><span><span class="mono">LKD-7A09</span> entrou em Pátio Norte · 09:14</span></div>
+                </div>
+
+                <!-- Cena 2: pânico -->
+                <div class="scene" data-scene="2">
+                  <header class="scene__head"><b>Ocorrência #4821</b><span class="is-hot">prioridade alta</span></header>
+                  <div class="panic">
+                    <div class="panic__ring"></div>
+                    <p class="panic__label mono">ALERTA DE PÂNICO</p>
+                    <p class="panic__plate mono">BHZ-3C77</p>
+                    <p class="panic__where">Av. Brigadeiro Faria Lima · 0 km/h</p>
+                    <div class="panic__action">
+                      <span class="pa pa--1">Bloquear veículo</span>
+                      <span class="pa pa--2">Enviando comando…</span>
+                      <span class="pa pa--3">✓ Bloqueio confirmado</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Cena 3: relatório -->
+                <div class="scene" data-scene="3">
+                  <header class="scene__head"><b>Resumo do dia</b><span>exportar ↓</span></header>
+                  <div class="kpis">
+                    <div><b class="mono">12.480</b><span>km rodados</span></div>
+                    <div><b class="mono">312</b><span>paradas</span></div>
+                    <div><b class="mono">27</b><span>excessos</span></div>
+                  </div>
+                  <div class="chart">
+                    <span style="--h:38%"></span><span style="--h:55%"></span><span style="--h:47%"></span><span style="--h:72%"></span><span style="--h:64%"></span><span style="--h:88%"></span><span style="--h:59%"></span><span style="--h:76%"></span><span style="--h:94%"></span><span style="--h:68%"></span>
+                  </div>
+                  <p class="scene__foot mono">relatorio_frota_diario.xlsx · pronto</p>
+                </div>
+
+                <!-- Cena 4: cobrança -->
+                <div class="scene" data-scene="4">
+                  <header class="scene__head"><b>Faturamento · novembro</b><span>4 de 5 pagas</span></header>
+                  <ul class="bills">
+                    <li><span>Transportes Aurora</span><span class="mono">38 rastreadores</span><b class="paid" style="--d:.2s">pago</b></li>
+                    <li><span>Logística Ventura</span><span class="mono">112 rastreadores</span><b class="paid" style="--d:.5s">pago</b></li>
+                    <li><span>Frota Bandeirante</span><span class="mono">21 rastreadores</span><b class="paid" style="--d:.8s">pago</b></li>
+                    <li><span>Moto Express Leste</span><span class="mono">64 rastreadores</span><b class="paid" style="--d:1.1s">pago</b></li>
+                    <li><span>Construtora Ipê</span><span class="mono">9 rastreadores</span><b class="due">vencida</b></li>
+                  </ul>
+                  <p class="scene__foot mono">Faturamento de novembro gerado automaticamente</p>
+                </div>
+
+              </div>
+              </div>
+              <ol class="screen__line" aria-hidden="true">
+                <li class="is-active">06:00</li><li>09:14</li><li>13:40</li><li>18:00</li><li>23:59</li>
+              </ol>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= CONSOLE ================= -->
+    <section class="console" id="console">
+      <div class="wrap console__grid">
+        <div class="console__copy">
+          <p class="label label--light">02 · Comandos remotos</p>
+          <h2>Fale com o rastreador.<br /><em>Sem sair do painel.</em></h2>
+          <p class="lead">Localizar, bloquear, desbloquear, consultar status. Os comandos vão direto para o equipamento e a resposta volta para a tela. Experimente:</p>
+          <div class="cmds" role="group" aria-label="Comandos de exemplo">
+            <button class="cmd" data-cmd="where"><span class="mono">WHERE#</span>Localizar</button>
+            <button class="cmd" data-cmd="status"><span class="mono">STATUS#</span>Status</button>
+            <button class="cmd cmd--danger" data-cmd="block"><span class="mono">RELAY,1#</span>Bloquear</button>
+            <button class="cmd" data-cmd="unblock"><span class="mono">RELAY,0#</span>Desbloquear</button>
+          </div>
+          <p class="footnote">Simulação ilustrativa. Os comandos variam conforme o modelo do equipamento.</p>
+        </div>
+
+        <div class="term">
+          <div class="term__bar">
+            <span class="screen__dots"><i></i><i></i><i></i></span>
+            <span class="mono">QRT-2E41 · rastreador GT06 · GPRS</span>
+          </div>
+          <div class="road" aria-hidden="true">
+            <div class="road__far"></div>
+            <div class="road__lane"></div>
+            <svg class="road__car" viewBox="0 0 120 44">
+              <path class="car-body" d="M6 30c0-5 3-8 8-9l14-3 14-10c3-2 6-3 10-3h26c4 0 7 1 10 4l10 10 10 2c4 1 6 4 6 8v4c0 2-2 4-4 4H10c-2 0-4-2-4-4z"/>
+              <path class="car-glass" d="M46 18 56 10c2-1 3-2 6-2h10v10zM76 8h8c3 0 5 1 7 3l7 7H76z"/>
+              <rect class="car-light" x="110" y="24" width="6" height="4" rx="2"/>
+              <g class="car-wheel"><circle cx="30" cy="36" r="7"/><path d="M30 31v10M25 36h10"/></g>
+              <g class="car-wheel"><circle cx="94" cy="36" r="7"/><path d="M94 31v10M89 36h10"/></g>
+            </svg>
+            <div class="road__hud"><b class="mono" id="spd">48</b><span>km/h</span></div>
+            <div class="road__lock"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Veículo bloqueado</div>
+          </div>
+          <div class="term__out" id="termOut" aria-live="polite">
+            <p class="t-dim">// conectado ao equipamento. escolha um comando ao lado.</p>
+          </div>
+          <div class="term__state">
+            <div><span>Ignição</span><b id="stIgn">ligada</b></div>
+            <div><span>Bloqueio</span><b id="stBlock">inativo</b></div>
+            <div><span>GPS</span><b id="stGps">fixado</b></div>
+            <div><span>GSM</span><b id="stGsm">forte</b></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= VIDEOTELEMETRIA ================= -->
+    <section class="video paper" id="video">
+      <div class="wrap video__grid">
+        <div class="video__copy">
+          <p class="label">03 · Videotelemetria</p>
+          <h2>Veja a estrada.<br /><em>E quem dirige.</em></h2>
+          <p class="lead lead--dark">Câmeras com inteligência embarcada mostram a frente do veículo e o motorista ao vivo. Fadiga, celular e risco de colisão viram alerta na central, com foto e vídeo do momento. Simule um evento:</p>
+          <div class="vevents" role="group" aria-label="Eventos de exemplo">
+            <button class="vev" type="button" data-ev="fadiga"><span>Motorista · DMS</span>Fadiga</button>
+            <button class="vev" type="button" data-ev="celular"><span>Motorista · DMS</span>Uso de celular</button>
+            <button class="vev" type="button" data-ev="colisao"><span>Frontal · ADAS</span>Colisão frontal</button>
+            <button class="vev" type="button" data-ev="faixa"><span>Frontal · ADAS</span>Saída de faixa</button>
+          </div>
+          <ul class="video__facts">
+            <li><b>3 canais</b><span>frontal, motorista e cabine ao vivo</span></li>
+            <li><b>Foto + vídeo</b><span>de cada alerta, direto na central</span></li>
+            <li><b>Gravações</b><span>do cartão SD, buscadas por data</span></li>
+          </ul>
+          <p class="footnote">Simulação ilustrativa. Os alertas disponíveis variam conforme o modelo da câmera.</p>
+        </div>
+
+        <div class="vwall" aria-hidden="true">
+          <div class="vwall__bar">
+            <span class="screen__dots"><i></i><i></i><i></i></span>
+            <span>Câmera veicular <b class="mono">BRT-6D21</b></span>
+            <span class="vwall__clock mono" id="vwClock">--:--:--</span>
+          </div>
+          <div class="vwall__grid">
+            <div class="vtile vtile--main" data-ch="1">
+              <div class="vtile__frame"><img id="vwMainImg" src="assets/cam/frontal.jpg" alt="" width="640" height="360" loading="lazy" /><div class="vdet" id="vwDet"></div></div>
+              <span class="vtile__live"><i></i>AO VIVO</span>
+              <span class="vtile__ch" id="vwMainCh">CH1 · Frontal (ADAS)</span>
+            </div>
+            <div class="vtile" data-ch="2">
+              <div class="vtile__frame"><img id="vwCh2Img" src="assets/cam/cabine.jpg" alt="" width="640" height="360" loading="lazy" /></div>
+              <span class="vtile__ch" id="vwCh2">CH2 · Motorista (DMS)</span>
+            </div>
+            <div class="vtile" data-ch="3">
+              <div class="vtile__frame"><img src="assets/cam/motorista.jpg" alt="" width="640" height="360" loading="lazy" /></div>
+              <span class="vtile__ch">CH3 · Cabine</span>
+            </div>
+          </div>
+          <div class="vwall__alerts" id="vwAlerts">
+            <p class="vwall__empty">Nenhum evento ainda. Escolha um evento ao lado.</p>
+          </div>
+          <div class="vwall__rec">
+            <span class="mono">Gravações · hoje</span>
+            <div class="vrec" id="vwRec"><i class="vrec__now" id="vwNow"></i></div>
+            <span class="mono vrec__scale"><span>00h</span><span>06h</span><span>12h</span><span>18h</span><span>24h</span></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= SUA MARCA ================= -->
+    <section class="brand paper" id="marca">
+      <div class="wrap brand__grid">
+        <div class="brand__copy">
+          <p class="label">04 · White-label</p>
+          <h2>A plataforma é nossa.<br /><em>A marca é sua.</em></h2>
+          <p class="lead lead--dark">Seu cliente vê o seu nome, as suas cores e o seu app. Você vende rastreamento como produto próprio, sem montar um time de tecnologia. Teste agora:</p>
+
+          <div class="config">
+            <label class="config__field">
+              <span>Nome da sua empresa</span>
+              <input type="text" id="brandName" value="Sua Marca" maxlength="18" autocomplete="organization" />
+            </label>
+            <div class="config__field">
+              <span>Cor principal</span>
+              <div class="swatches" role="radiogroup" aria-label="Cor principal">
+                <button class="sw is-on" style="--c:#013c9f" data-c="#013c9f" role="radio" aria-checked="true" aria-label="Azul"></button>
+                <button class="sw" style="--c:#f97316" data-c="#f97316" role="radio" aria-checked="false" aria-label="Laranja"></button>
+                <button class="sw" style="--c:#16a34a" data-c="#16a34a" role="radio" aria-checked="false" aria-label="Verde"></button>
+                <button class="sw" style="--c:#9333ea" data-c="#9333ea" role="radio" aria-checked="false" aria-label="Roxo"></button>
+                <button class="sw" style="--c:#e11d48" data-c="#e11d48" role="radio" aria-checked="false" aria-label="Vermelho"></button>
+                <button class="sw" style="--c:#0f172a" data-c="#0f172a" role="radio" aria-checked="false" aria-label="Grafite"></button>
+              </div>
+            </div>
+            <div class="config__field">
+              <span>Tema do app</span>
+              <div class="toggle" role="radiogroup" aria-label="Tema do app">
+                <button class="is-on" data-theme="light" role="radio" aria-checked="true">Claro</button>
+                <button data-theme="dark" role="radio" aria-checked="false">Escuro</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="brand__stage">
+          <div class="phone" id="phone" style="--brand:#013c9f">
+            <div class="phone__notch"></div>
+            <div class="phone__screen">
+              <div class="app-top">
+                <span class="app-logo" id="appLogo">S</span>
+                <span class="app-name" id="appName">Sua Marca</span>
+                <span class="app-bell">●</span>
+              </div>
+              <div class="app-map">
+                <svg viewBox="0 0 260 200" aria-hidden="true">
+                  <g class="am-roads"><path d="M0 60 H260"/><path d="M0 140 H260"/><path d="M70 0 V200"/><path d="M190 0 V200"/><path d="M0 200 L260 10"/></g>
+                  <path d="M20 140 H70 V60 H150" class="am-route"/>
+                  <circle cx="150" cy="60" r="16" class="am-halo"/>
+                  <circle cx="150" cy="60" r="6" class="am-pin"/>
+                </svg>
+              </div>
+              <div class="app-card">
+                <div class="app-card__row">
+                  <div><b>Fiat Toro</b><span class="mono">RTX-4H22</span></div>
+                  <span class="app-badge">Estacionado</span>
+                </div>
+                <p>Rua Augusta, 1200 · atualizado agora</p>
+                <div class="app-actions">
+                  <button class="app-btn app-btn--main" type="button" tabindex="-1">Bloquear</button>
+                  <button class="app-btn" type="button" tabindex="-1">Rotas</button>
+                </div>
+              </div>
+              <nav class="app-nav" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></nav>
+            </div>
+          </div>
+          <div class="brand__tag mono" id="brandTag">app.suamarca.com.br</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= MÓDULOS ================= -->
+    <section class="mods" id="modulos">
+      <div class="wrap mods__grid">
+        <div class="mods__aside">
+          <header class="mods__head">
+            <p class="label label--light">05 · Módulos</p>
+            <h2>Tudo que a operação pede, <em>conversando entre si.</em></h2>
+          </header>
+          <div class="mods__preview" aria-hidden="true">
+            <div class="mods__pbar"><span class="mods__count mono"><b id="modNum">01</b> / 10</span><span id="modName">Monitoramento ao vivo</span></div>
+            <div class="mods__stage">
+
+              <div class="mv is-active">
+                <div class="mv-row"><i class="dot"></i><b class="mono">QRT-2E41</b><span>Rota Sul</span><em class="mono">62 km/h</em></div>
+                <div class="mv-row"><i class="dot"></i><b class="mono">LKD-7A09</b><span>Técnico 04</span><em class="mono">38 km/h</em></div>
+                <div class="mv-row"><i class="dot dot--idle"></i><b class="mono">BHZ-3C77</b><span>Entregas</span><em class="mono">parado</em></div>
+                <div class="mv-row"><i class="dot"></i><b class="mono">MNO-5F12</b><span>Motoboy 11</span><em class="mono">71 km/h</em></div>
+              </div>
+
+              <div class="mv">
+                <svg class="mv-map" viewBox="0 0 320 170">
+                  <path class="mv-grid" d="M0 40H320M0 120H320M70 0V170M200 0V170"/>
+                  <path class="mv-route" d="M20 140 C70 140 60 50 130 56 S210 130 300 30"/>
+                  <circle class="mv-stop" cx="130" cy="56" r="5"/><circle class="mv-stop mv-stop--warn" cx="214" cy="104" r="5"/>
+                  <circle class="mv-runner" r="6"/>
+                </svg>
+                <div class="mv-scrub"><span class="mono">07:42</span><i><b></b></i><span class="mono">18:10</span></div>
+              </div>
+
+              <div class="mv">
+                <svg class="mv-map" viewBox="0 0 320 170">
+                  <path class="mv-grid" d="M0 40H320M0 120H320M70 0V170M200 0V170"/>
+                  <circle class="mv-fence" cx="110" cy="85" r="52"/>
+                  <path class="mv-fence" d="M210 30h80v80h-80z"/>
+                  <circle class="mv-blip" cx="160" cy="100" r="6"/>
+                </svg>
+                <div class="mv-alert"><i></i><b>Saída de cerca</b><span class="mono">BHZ-3C77 · Pátio Norte</span></div>
+              </div>
+
+              <div class="mv mv--cams">
+                <div class="cams">
+                  <figure class="cam cam--main">
+                    <div class="cam__frame"><img src="assets/cam/frontal.jpg" alt="" width="640" height="360" loading="lazy" /><span class="cam__box cam__box--car"><b>Colisão frontal</b></span></div>
+                    <span class="cam__live"><i></i>AO VIVO</span><span class="cam__ch">CH1 · Frontal (ADAS)</span>
+                  </figure>
+                  <figure class="cam">
+                    <div class="cam__frame"><img src="assets/cam/cabine.jpg" alt="" width="640" height="360" loading="lazy" /><span class="cam__box cam__box--face"><b>Fadiga</b></span></div>
+                    <span class="cam__ch">CH2 · Motorista</span>
+                  </figure>
+                  <figure class="cam">
+                    <div class="cam__frame"><img src="assets/cam/motorista.jpg" alt="" width="640" height="360" loading="lazy" /></div>
+                    <span class="cam__ch">CH3 · Cabine</span>
+                  </figure>
+                </div>
+                <div class="mv-alert mv-alert--cam"><i></i><b>Fadiga do motorista</b><span><em class="tag">foto</em> <em class="tag">vídeo</em></span></div>
+              </div>
+
+              <div class="mv mv--code">
+                <p><span class="t-in">RELAY,1#</span></p>
+                <p class="t-dim">aguardando resposta do equipamento...</p>
+                <p class="t-res">Cut off the fuel supply: Success!</p>
+                <p><span class="t-in">WHERE#</span></p>
+                <p class="t-res">Lat:S23.5614 Lon:W46.6559 Speed:0km/h</p>
+              </div>
+
+              <div class="mv">
+                <div class="mv-row mv-row--4"><b class="mono">864512…0391</b><span>GT06</span><span>Vivo</span><em class="tag">vinculado</em></div>
+                <div class="mv-row mv-row--4"><b class="mono">864512…0447</b><span>GT06</span><span>Claro</span><em class="tag">vinculado</em></div>
+                <div class="mv-row mv-row--4"><b class="mono">359710…2208</b><span>J16</span><span>TIM</span><em class="tag tag--muted">estoque</em></div>
+                <div class="mv-row mv-row--4"><b class="mono">359710…2281</b><span>J16</span><span>Vivo</span><em class="tag tag--muted">estoque</em></div>
+              </div>
+
+              <div class="mv mv--tree">
+                <div class="node node--root">Sua empresa</div>
+                <div class="branch">
+                  <div><div class="node">Revenda Sul</div><div class="leaf">Transportes Aurora</div><div class="leaf">Frota Bandeirante</div></div>
+                  <div><div class="node">Revenda Norte</div><div class="leaf">Moto Express Leste</div><div class="leaf">Construtora Ipê</div></div>
+                </div>
+              </div>
+
+              <div class="mv">
+                <div class="mv-bars"><i style="--h:42%"></i><i style="--h:60%"></i><i style="--h:51%"></i><i style="--h:78%"></i><i style="--h:66%"></i><i style="--h:90%"></i><i style="--h:72%"></i></div>
+                <div class="mv-file"><span>ranking_frota_semana.xlsx</span><em class="tag">exportar</em></div>
+              </div>
+
+              <div class="mv">
+                <div class="mv-total"><span>Recebido em novembro</span><b class="mono">R$ 48.260</b><i><b style="width:92%"></b></i><small>92% das faturas pagas</small></div>
+                <div class="mv-row mv-row--3"><b>Logística Ventura</b><span class="mono">R$ 6.720</span><em class="tag">pago</em></div>
+                <div class="mv-row mv-row--3"><b>Construtora Ipê</b><span class="mono">R$ 540</span><em class="tag tag--hot">vencida</em></div>
+              </div>
+
+              <div class="mv mv--app">
+                <div class="mini-phone">
+                  <div class="mp-head"><i></i>Sua Marca</div>
+                  <div class="mp-map"><span></span></div>
+                  <div class="mp-card"><b>Fiat Toro</b><small>Rua Augusta, 1500 · agora</small><span class="mp-btn">Bloquear</span></div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+
+        <ol class="mods__list">
+          <li tabindex="0"><span class="mono">01</span><div><h3>Monitoramento ao vivo</h3><p>Posição, velocidade, ignição e sensores de cada veículo, com filtros por cliente e status.</p></div></li>
+          <li tabindex="0"><span class="mono">02</span><div><h3>Replay de rotas</h3><p>Reveja qualquer trajeto com paradas, excessos e eventos na linha do tempo.</p></div></li>
+          <li tabindex="0"><span class="mono">03</span><div><h3>Cercas e alertas</h3><p>Áreas de segurança, pânico, violação, bateria e perda de sinal direto na central.</p></div></li>
+          <li tabindex="0"><span class="mono">04</span><div><h3>Videotelemetria</h3><p>Câmeras ao vivo, alertas de fadiga, celular e colisão com foto e vídeo, e gravações por data.</p></div></li>
+          <li tabindex="0"><span class="mono">05</span><div><h3>Comandos remotos</h3><p>Bloqueio, desbloqueio, localização e configuração por GPRS ou SMS.</p></div></li>
+          <li tabindex="0"><span class="mono">06</span><div><h3>Equipamentos e chips</h3><p>Estoque, vínculo com veículos, linhas e operadoras em um só cadastro.</p></div></li>
+          <li tabindex="0"><span class="mono">07</span><div><h3>Clientes e multiempresa</h3><p>Revendas, sub-empresas, motoristas e usuários com permissões por nível.</p></div></li>
+          <li tabindex="0"><span class="mono">08</span><div><h3>Relatórios</h3><p>Atividades, eventos, ranking e transmissão, prontos para exportar.</p></div></li>
+          <li tabindex="0"><span class="mono">09</span><div><h3>Cobrança</h3><p>Faturamento recorrente ligado ao status financeiro de cada cliente.</p></div></li>
+          <li tabindex="0"><span class="mono">10</span><div><h3>App do cliente final</h3><p>Localização, alertas e bloqueio na palma da mão, com a sua marca.</p></div></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ================= COMO COMEÇA ================= -->
+    <section class="start paper" id="comeca">
+      <div class="start__pin">
+        <div class="wrap start__grid">
+          <div class="start__copy">
+            <p class="label">06 · Como começa</p>
+            <h2>Da primeira conversa <em>à central no ar.</em></h2>
+            <ol class="start__steps">
+              <li class="is-active" tabindex="0">
+                <span class="start__n mono">01</span>
+                <div><h3>Conversa e demonstração</h3><p>Você conta como a operação funciona hoje e vê a WalkSAT rodando com exemplos do seu dia a dia.</p></div>
+                <i class="start__bar"></i>
+              </li>
+              <li tabindex="0">
+                <span class="start__n mono">02</span>
+                <div><h3>Sua marca e seus dados</h3><p>Nome, cores, logo e domínio aplicados. Clientes, veículos, rastreadores e chips cadastrados na plataforma.</p></div>
+                <i class="start__bar"></i>
+              </li>
+              <li tabindex="0">
+                <span class="start__n mono">03</span>
+                <div><h3>Central no ar</h3><p>Monitoramento, app do cliente e cobrança funcionando juntos, com a sua marca na frente.</p></div>
+                <i class="start__bar"></i>
+              </li>
+            </ol>
+          </div>
+
+          <div class="start__stage" aria-hidden="true">
+            <div class="stw">
+              <div class="stw__bar">
+                <img src="assets/brand/walksat-icone.png" alt="" width="18" height="18" />
+                <span class="stw__title" id="swTitle">Conversa</span>
+                <span class="stw__step mono"><b id="swStep">1</b> / 3</span>
+              </div>
+              <div class="stw__body">
+
+                <!-- 1. conversa -->
+                <div class="sv sv--chat is-active">
+                  <div class="chat__day">hoje</div>
+                  <p class="bub bub--me" style="--d:.2s">Oi! Quero ver a WalkSAT funcionando com a minha operação.</p>
+                  <p class="bub bub--them" style="--d:1s">Claro! Quantos veículos vocês monitoram hoje?</p>
+                  <p class="bub bub--me" style="--d:1.8s">Uns 600, com clientes em três cidades.</p>
+                  <p class="typing" style="--d:2.5s"><i></i><i></i><i></i></p>
+                  <p class="bub bub--them" style="--d:3.4s">Perfeito. Te mostro a central ao vivo amanhã às 10h?</p>
+                  <p class="bub bub--me" style="--d:4.2s">Fechado!<span class="seen">visto</span></p>
+                </div>
+
+                <!-- 2. sua marca -->
+                <div class="sv sv--brand">
+                  <div class="brw">
+                    <div class="brw__url"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span class="mono">central.suamarca.com.br</span></div>
+                    <div class="brw__head"><i class="brw__logo"></i><b>Sua Marca</b><span class="brw__pill">tema aplicado</span></div>
+                  </div>
+                  <div class="imp">
+                    <p class="imp__title">Cadastro da operação</p>
+                    <div class="imp__row" style="--d:.5s"><span>Clientes</span><b class="mono" data-to="128">0</b><i><em></em></i></div>
+                    <div class="imp__row" style="--d:.7s"><span>Veículos</span><b class="mono" data-to="612">0</b><i><em></em></i></div>
+                    <div class="imp__row" style="--d:.9s"><span>Rastreadores</span><b class="mono" data-to="640">0</b><i><em></em></i></div>
+                    <div class="imp__row" style="--d:1.1s"><span>Chips</span><b class="mono" data-to="640">0</b><i><em></em></i></div>
+                  </div>
+                </div>
+
+                <!-- 3. no ar -->
+                <div class="sv sv--live">
+                  <div class="live">
+                    <div class="live__ring"><span></span><span></span><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg></div>
+                    <b class="live__title">Central no ar</b>
+                    <span class="live__url mono">central.suamarca.com.br</span>
+                  </div>
+                  <ul class="tgl">
+                    <li style="--d:.6s"><span>Monitoramento ao vivo</span><i class="tg"></i></li>
+                    <li style="--d:1s"><span>App do cliente</span><i class="tg"></i></li>
+                    <li style="--d:1.4s"><span>Cobrança automática</span><i class="tg"></i></li>
+                  </ul>
+                  <div class="live__toast"><i></i><span>Primeira posição recebida · <b class="mono">QRT-2E41</b></span></div>
+                </div>
+
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= CONTATO ================= -->
+    <section class="cta" id="contato">
+      <img src="assets/brand/walksat-icone.png" alt="" class="cta__mark" aria-hidden="true" />
+      <div class="wrap cta__grid">
+        <div class="cta__copy">
+          <p class="label label--ink">07 · Próximo passo</p>
+          <h2>Vamos colocar sua frota <em>no mapa.</em></h2>
+          <p>30 minutos de demonstração ao vivo, com a sua operação na conversa. Sem slide, sem enrolação.</p>
+          <ul class="cta__checks">
+            <li><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>Plataforma real, não apresentação</li>
+            <li><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>Veja como fica com a sua marca</li>
+            <li><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>Conversa direta pelo WhatsApp</li>
+          </ul>
+        </div>
+
+        <form class="form" id="leadForm" novalidate>
+          <div class="form__head"><b>Agende sua demonstração</b><span><i></i>leva menos de 1 minuto</span></div>
+          <div class="f">
+            <label for="fNome">Seu nome</label>
+            <input id="fNome" name="nome" autocomplete="name" required />
+          </div>
+          <div class="f">
+            <label for="fEmpresa">Empresa</label>
+            <input id="fEmpresa" name="empresa" autocomplete="organization" required />
+          </div>
+          <div class="f">
+            <label for="fTel">WhatsApp</label>
+            <input id="fTel" name="tel" type="tel" autocomplete="tel" placeholder="(11) 90000-0000" required />
+          </div>
+          <fieldset class="f">
+            <legend>Quantos veículos você monitora?</legend>
+            <div class="pills">
+              <label><input type="radio" name="frota" value="até 100" required /><span>até 100</span></label>
+              <label><input type="radio" name="frota" value="100 a 500" /><span>100 a 500</span></label>
+              <label><input type="radio" name="frota" value="500 a 2.000" /><span>500 a 2.000</span></label>
+              <label><input type="radio" name="frota" value="mais de 2.000" /><span>2.000+</span></label>
+            </div>
+          </fieldset>
+          <button class="btn btn--ink btn--full" type="submit">Quero ver funcionando <span class="btn__arrow">→</span></button>
+          <p class="form__note">Você será levado ao nosso WhatsApp com a mensagem pronta.</p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap">
+      <div class="foot__top">
+        <p class="foot__claim">Tudo que se move,<br /><em>sob controle.</em></p>
+        <a href="#contato" class="btn btn--signal">Agendar demonstração <span class="btn__arrow">→</span></a>
+      </div>
+      <div class="foot__grid">
+        <div class="foot__brand">
+          <a href="#topo" class="logo logo--foot" aria-label="WalkSAT, voltar ao topo">
+            <img src="assets/brand/walksat-icone.png" alt="" class="logo__icon" width="30" height="30" />
+            <img src="assets/brand/walksat-nome.png" alt="WalkSAT" class="logo__name" />
+          </a>
+          <p>Plataforma de rastreamento veicular white-label para empresas de rastreamento e gestão de frotas.</p>
+        </div>
+        <nav class="foot__col" aria-label="Plataforma">
+          <b>Plataforma</b>
+          <a href="#dia">Um dia na central</a>
+          <a href="#console">Comandos remotos</a>
+          <a href="#video">Videotelemetria</a>
+          <a href="#marca">White-label</a>
+          <a href="#modulos">Módulos</a>
+        </nav>
+        <nav class="foot__col" aria-label="Empresa">
+          <b>Começar</b>
+          <a href="#comeca">Como começa</a>
+          <a href="#contato">Agendar demonstração</a>
+        </nav>
+        <div class="foot__col">
+          <b>Contato</b>
+          <a href="https://api.whatsapp.com/send?phone=5511914614615" target="_blank" rel="noopener">WhatsApp (11) 91461-4615</a>
+        </div>
+      </div>
+      <div class="foot__bottom">
+        <span>© <span id="year">2026</span> WalkSAT. Todos os direitos reservados.</span>
+        <span class="mono" id="footClock">São Paulo · --:--:--</span>
+        <a href="#topo" class="foot__up">Voltar ao topo ↑</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/main.js?v=61"></script>
+</body>
+</html>
